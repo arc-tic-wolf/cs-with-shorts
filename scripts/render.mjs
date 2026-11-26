@@ -101,9 +101,12 @@ async function main() {
   const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
   const timeline = JSON.parse(fs.readFileSync(timelinePath, "utf-8"));
 
-  const width = config.video?.width || 1280;
-  const height = config.video?.height || 720;
+  const width = config.video?.width || 1920;
+  const height = config.video?.height || 1080;
   const fps = config.video?.fps || 30;
+  const baseWidth = 1280;
+  const baseHeight = 720;
+  const scaleFactor = Number((width / baseWidth).toFixed(4));
   const totalDuration = Number(timeline.totalDuration);
   const totalFrames = Math.ceil(totalDuration * fps);
 
@@ -127,7 +130,11 @@ async function main() {
     });
 
     const page = await browser.newPage();
-    await page.setViewport({ width, height, deviceScaleFactor: 1 });
+    await page.setViewport({
+      width: baseWidth,
+      height: baseHeight,
+      deviceScaleFactor: scaleFactor,
+    });
     page.on("pageerror", (err) => console.error("[stage pageerror]", err));
 
     await page.goto(`${baseUrl}/engine/stage.html`, { waitUntil: "networkidle0" });
