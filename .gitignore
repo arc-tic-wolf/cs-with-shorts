@@ -1,0 +1,23 @@
+# Generated tutorial videos (gitignored by design)
+tutorials/
+*.mkv
+*.mp4
+
+# Build / scratch artifacts
+.tmp/
+build/
+
+# Dependencies & virtual environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment secrets (if optional cloud keys are ever added)
+.env
+.env.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
