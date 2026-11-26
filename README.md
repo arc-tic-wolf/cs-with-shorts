@@ -1,6 +1,6 @@
 # CS with Shorts
 
-Generate concise **15–45 second**, animated **720p landscape 16:9 Shorts (`.mkv`)** with neural voiceover, word-synced captions (on by default) and step-by-step simulations for Computer Science interview concepts — directly from a single keyword prompt in Antigravity (`agy`).
+Generate concise **15–45 second**, animated **1080p landscape 16:9 Shorts (`.mkv`)** with neural voiceover, word-synced captions (on by default) and step-by-step simulations for Computer Science interview concepts — directly from a single keyword prompt in Antigravity (`agy`).
 
 Inspired by [petergyang/video-explainer](https://github.com/petergyang/video-explainer), tailored specifically for rapid CS interview revision.
 
@@ -40,7 +40,7 @@ Inspired by [petergyang/video-explainer](https://github.com/petergyang/video-exp
    ```powershell
    node scripts/build.mjs concepts/kruskal-algorithm
    ```
-   When it finishes, play your generated 720p Short:
+   When it finishes, play your generated 1080p Short:
    ```powershell
    start tutorials\kruskal-algorithm.mkv
    ```
@@ -68,7 +68,7 @@ agy "binary search tree"
 3. It runs `node scripts/build.mjs concepts/binary-search-tree`:
    - `scripts/tts.py` generates neural voiceover + word-level timestamps and enforces the **15–45s** duration window.
    - `scripts/sfx.py` synthesizes subtle transition and step sound effects.
-   - `scripts/render.mjs` renders every frame at `1280x720` (16:9, 30 fps) with captions enabled by default and encodes `tutorials/binary-search-tree.mkv`.
+   - `scripts/render.mjs` renders every frame at `1920x1080` (16:9, 30 fps) with captions enabled by default and encodes `tutorials/binary-search-tree.mkv`.
 4. Both `concepts/<new-slug>/` and `tutorials/*.mkv` are **gitignored**, so generating new videos never clutters `git status`.
 
 ### Option B — Re-render or Customize via CLI
@@ -90,7 +90,8 @@ node scripts/build.mjs concepts/<slug> --out tutorials/my-review.mkv
 ## Configuration (`config.json`)
 
 Default settings in `config.json`:
-- **Resolution & Container**: `1280x720` (720p landscape 16:9), 30 fps, H.264 + AAC inside `.mkv`
+- **Resolution & Container**: `1920x1080` (1080p landscape 16:9), 30 fps, H.264 + AAC inside `.mkv`
+- **Topic Guardrail**: `guardrails.csOnly: true` — rejects any topic unrelated to Computer Science (enforced in both `AGENTS.md` and `scripts/build.mjs`)
 - **Duration Bounds**: `minDurationSec: 15`, `maxDurationSec: 45`
 - **Captions**: `showCaptions: true` (word-synced karaoke captions on by default)
 - **Voice**: `en-US-AndrewMultilingualNeural` via `edge-tts` (change `voice.name` or `voice.rate` anytime)

@@ -1,7 +1,7 @@
 ---
 name: cs-short
 description: >-
-  Generate a concise 15-45 second 720p landscape 16:9 (.mkv) CS interview explainer Short
+  Generate a concise 15-45 second 1080p landscape 16:9 (.mkv) CS interview explainer Short
   with neural voiceover, word-synced captions (on by default) and a live animated simulation inside tutorials/.
 ---
 
@@ -9,8 +9,12 @@ description: >-
 
 Use this skill whenever the user wants a concise animated CS concept Short (e.g., `"kruskal algorithm"`, `"dijkstra"`, `"binary search tree"`, `"consistent hashing"`).
 
+## CS-Only Guardrail
+- When `guardrails.csOnly` is `true` in `config.json` (default), **reject any non-CS topic** immediately before creating files.
+- Every `script.json` MUST include `"domain": "cs"` and a valid `"category"` from `config.json` (`algorithms`, `data-structures`, `operating-systems`, `networking`, `databases`, `distributed-systems`, `system-design`, `compilers`, `computer-architecture`, `security`, `machine-learning`, `theory`, `software-engineering`, `computer-science`). `scripts/build.mjs` enforces this flag and exits with code 2 if violated.
+
 ## Output Contract
-- **Format**: Matroska `.mkv`, `1280x720` (720p landscape 16:9), 30 fps, H.264 + AAC audio.
+- **Format**: Matroska `.mkv`, `1920x1080` (1080p landscape 16:9), 30 fps, H.264 + AAC audio.
 - **Location**: `tutorials/<slug>.mkv` (gitignored).
 - **Concept Workspace**: `concepts/<slug>/script.json` and `concepts/<slug>/scene.js` (gitignored automatically for all newly generated concepts).
 - **Audio & Captions**: Neural TTS voiceover (`edge-tts`) + subtle procedural SFX (`scripts/sfx.py`) + word-synced karaoke captions **enabled by default**.
@@ -32,6 +36,8 @@ Design a tight, visual arc tailored to technical interview recall:
 {
   "title": "Kruskal's Algorithm",
   "slug": "kruskal-algorithm",
+  "domain": "cs",
+  "category": "algorithms",
   "subtitle": "Graph Algorithms • MST",
   "scenes": [
     {
@@ -70,7 +76,7 @@ export function renderScene({
 - Use `widgets` (`drawGraph`, `drawArray`, `drawCodeCard`, `drawComplexityCards`, `drawBadge`, `drawRoundedRect`, `easeOutCubic`, `easeOutBack`, `lerp`, `COLORS`) for consistent dark-mode polish.
 - Keep all visuals inside `1216 x 486` (prefer a clean two-column layout: diagram on left, state/queue/code on right) with generous padding (`>= 24px`).
 
-### 4. Build the 720p MKV Short
+### 4. Build the 1080p MKV Short
 Run:
 ```powershell
 node scripts/build.mjs concepts/<slug>
@@ -79,6 +85,6 @@ If `.venv` or `node_modules` is missing, install them first (`npm install` and `
 
 ### 5. Verify Before Finishing
 Run `ffprobe` on `tutorials/<slug>.mkv` to verify:
-- Resolution is `1280x720`
+- Resolution is `1920x1080`
 - Format is `matroska`
 - Both video (`h264`) and audio (`aac`) streams exist with matching duration.
