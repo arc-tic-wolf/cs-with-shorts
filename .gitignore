@@ -1,7 +1,13 @@
-# Generated tutorial videos (gitignored by design)
-tutorials/
+# Generated tutorial videos (keep folder via .gitkeep)
+tutorials/*
+!tutorials/.gitkeep
 *.mkv
 *.mp4
+
+# Generated per-keyword concept workspaces (keep example & folder)
+concepts/*
+!concepts/.gitkeep
+!concepts/kruskal-algorithm/
 
 # Build / scratch artifacts
 .tmp/
