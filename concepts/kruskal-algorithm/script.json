@@ -8,16 +8,16 @@
       "title": "Find the Cheapest Spanning Tree",
       "tag": "GOAL: CONNECT ALL NODES, ZERO CYCLES",
       "sfx": "pop",
-      "pauseAfter": 0.35,
-      "narration": "Need to connect every node in a weighted graph at minimum total cost with zero cycles? That is Kruskal's algorithm."
+      "pauseAfter": 0.25,
+      "narration": "Connect every node at minimum total cost with zero cycles. That is Kruskal's algorithm."
     },
     {
       "id": "sort",
       "title": "Step 1: Sort All Edges by Weight",
       "tag": "GREEDY CHOICE + UNION-FIND",
       "sfx": "pop",
-      "pauseAfter": 0.35,
-      "narration": "First, sort every edge from smallest weight to largest. Each node starts in its own disjoint set using Union-Find."
+      "pauseAfter": 0.25,
+      "narration": "First, sort edges from smallest to largest weight. Each node starts in its own Union-Find set."
     },
     {
       "id": "pick_small",
@@ -28,8 +28,8 @@
         { "at": 0.28, "sfx": "chime" },
         { "at": 0.68, "sfx": "chime" }
       ],
-      "pauseAfter": 0.35,
-      "narration": "We scan in order. Edge A to B costs one, so we take it and merge their sets. Next, B to C costs two, so we merge C too."
+      "pauseAfter": 0.25,
+      "narration": "Pick edge A to B costing one, then B to C costing two, merging their sets."
     },
     {
       "id": "cycle_skip",
@@ -39,8 +39,8 @@
       "cues": [
         { "at": 0.48, "sfx": "reject" }
       ],
-      "pauseAfter": 0.35,
-      "narration": "Now comes edge A to C with weight three. Both endpoints already share the same root, so adding it creates a cycle. Skip it!"
+      "pauseAfter": 0.25,
+      "narration": "Next is A to C with weight three. Same root means a cycle, so skip it!"
     },
     {
       "id": "finish_mst",
@@ -51,16 +51,16 @@
         { "at": 0.25, "sfx": "chime" },
         { "at": 0.60, "sfx": "complete" }
       ],
-      "pauseAfter": 0.45,
-      "narration": "We add B to D for four and C to E for five. With four edges connecting five nodes, our Minimum Spanning Tree is complete at total cost twelve."
+      "pauseAfter": 0.3,
+      "narration": "Add B to D for four and C to E for five. Four edges connect all five nodes at cost twelve."
     },
     {
       "id": "takeaway",
       "title": "Interview Cheat Sheet",
       "tag": "SORT EDGES • UNION-FIND • V - 1",
       "sfx": "complete",
-      "pauseAfter": 0.6,
-      "narration": "In interviews, remember: sort edges in O of E log E time, use Union-Find with path compression, and stop once you pick V minus one edges."
+      "pauseAfter": 0.4,
+      "narration": "Remember: sort in O of E log E time, use Union-Find and stop at V minus one edges."
     }
   ]
 }
