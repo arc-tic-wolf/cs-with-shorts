@@ -1,0 +1,83 @@
+---
+name: cs-short
+description: >-
+  Generate a concise 40-60 second 720p vertical (.mkv) CS interview explainer Short
+  with neural voiceover, word-synced captions and a live animated simulation inside tutorials/.
+---
+
+# CS Short Video Generator Skill
+
+Use this skill whenever the user wants a concise animated CS concept Short (e.g., `"kruskal algorithm"`, `"dijkstra"`, `"consistent hashing"`, `"merge sort"`).
+
+## Output Contract
+- **Format**: Matroska `.mkv`, `720x1280` (720p vertical 9:16 Shorts), 30 fps, H.264 + AAC audio.
+- **Location**: `tutorials/<slug>.mkv` (gitignored).
+- **Audio**: Neural TTS voiceover (`edge-tts`) + subtle procedural SFX (`scripts/sfx.py`).
+- **Duration**: Target **40–55 seconds** (concise, interview-ready refresher).
+
+## Workflow
+
+### 1. Plan the Concept Simulation (5–6 Scenes)
+Design a tight, visual arc tailored to technical interview recall:
+1. **Hook / Problem** (5–8s): What problem does this solve? Show the concrete data structure or system immediately.
+2. **Core Idea / Setup** (6–9s): Show the key invariant, sorting step, or auxiliary data structure (e.g., Union-Find, Min-Heap, Hash Ring).
+3. **Simulation Step 1** (8–11s): Animate the first 1–2 concrete transitions on a small clean example (4–6 nodes or 5–7 elements).
+4. **Edge Case / Key Twist** (7–10s): Animate the crucial interview gotcha (e.g., cycle detection, collision, rebalance, cache eviction).
+5. **Completion / Result** (6–9s): Finish the simulation and highlight the final valid state.
+6. **Complexity & Interview Takeaway** (6–8s): Show 4–6 lines of crisp pseudocode + Time & Space Big-O cards.
+
+### 2. Author `concepts/<slug>/script.json`
+```json
+{
+  "title": "Kruskal's Algorithm",
+  "slug": "kruskal-algorithm",
+  "subtitle": "Graph Algorithms • MST",
+  "scenes": [
+    {
+      "id": "hook",
+      "title": "Minimum Spanning Tree",
+      "tag": "GOAL: MIN COST, NO CYCLES",
+      "sfx": "pop",
+      "pauseAfter": 0.35,
+      "narration": "Short, natural, spoken sentence of 14-24 words. Spell out symbols like O of E log E so TTS reads them naturally."
+    }
+  ]
+}
+```
+**Narration Tips for TTS:**
+- Keep sentences punchy and conversational (14–24 words per scene).
+- Write spoken math cleanly: say `"O of E log E"` instead of `"O(E log E)"`, `"V minus 1"` instead of `"V-1"`.
+- Add `"cues": [{ "at": 0.5, "sfx": "chime" | "reject" | "pop" | "complete" }]` inside scenes to sync sound effects with animated moments (`at` is fractional scene progress `0.0` to `1.0`).
+
+### 3. Author `concepts/<slug>/scene.js`
+Export `renderScene(ctxObj)`:
+```js
+export function renderScene({
+  ctx,       // 2D Canvas context (logical 660 x 750)
+  width,     // 660
+  height,    // 750
+  scene,     // { id, index, start, end, duration, title, tag }
+  localTime, // seconds elapsed in current scene
+  progress,  // 0..1 progress in current scene
+  totalTime, // seconds elapsed globally
+  widgets,   // helpers from engine/widgets.js
+  overlay,   // optional HTML overlay container
+}) { ... }
+```
+**Visual Craft Rules:**
+- Every scene MUST draw a live simulation or animated diagram — never plain text bullet lists.
+- Use `widgets` (`drawGraph`, `drawArray`, `drawCodeCard`, `drawComplexityCards`, `drawBadge`, `drawRoundedRect`, `easeOutCubic`, `easeOutBack`, `lerp`, `COLORS`) for consistent dark-mode polish.
+- Keep all visuals inside `660 x 750` with generous padding (`>= 24px`).
+
+### 4. Build the 720p MKV Short
+Run:
+```powershell
+node scripts/build.mjs concepts/<slug>
+```
+If `.venv` or `node_modules` is missing, install them first (`npm install` and `python -m venv .venv; .\.venv\Scripts\python -m pip install edge-tts`).
+
+### 5. Verify Before Finishing
+Run `ffprobe` on `tutorials/<slug>.mkv` to verify:
+- Resolution is `720x1280`
+- Format is `matroska`
+- Both video (`h264`) and audio (`aac`) streams exist with matching duration.
