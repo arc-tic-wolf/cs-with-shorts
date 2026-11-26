@@ -1,20 +1,22 @@
 /**
- * Animated Kruskal's Algorithm simulation for 720p vertical Shorts (660x750 canvas).
+ * Animated Kruskal's Algorithm simulation for 720p landscape 16:9 Shorts (1216x486 canvas).
+ * Left pane (x: 24..620): Live weighted graph + Union-Find color rings.
+ * Right pane (x: 644..1192): Live edge queue, status badge, pseudocode & Big-O.
  */
 
 const NODES = [
-  { id: "A", x: 165, y: 120 },
-  { id: "B", x: 485, y: 120 },
-  { id: "C", x: 330, y: 265 },
-  { id: "D", x: 145, y: 405 },
-  { id: "E", x: 515, y: 405 },
+  { id: "A", x: 155, y: 108 },
+  { id: "B", x: 475, y: 108 },
+  { id: "C", x: 315, y: 246 },
+  { id: "D", x: 135, y: 382 },
+  { id: "E", x: 495, y: 382 },
 ];
 
 const EDGES = [
   { id: "AB", u: "A", v: "B", w: 1, oy: -18 },
-  { id: "BC", u: "B", v: "C", w: 2, ox: 18, oy: 12 },
-  { id: "AC", u: "A", v: "C", w: 3, ox: -18, oy: 12 },
-  { id: "BD", u: "B", v: "D", w: 4, ox: 20, oy: 28 },
+  { id: "BC", u: "B", v: "C", w: 2, ox: 18, oy: 10 },
+  { id: "AC", u: "A", v: "C", w: 3, ox: -18, oy: 10 },
+  { id: "BD", u: "B", v: "D", w: 4, ox: 20, oy: 24 },
   { id: "CE", u: "C", v: "E", w: 5, ox: 18, oy: -12 },
   { id: "DE", u: "D", v: "E", w: 6, oy: 20 },
   { id: "AD", u: "A", v: "D", w: 7, ox: -22 },
@@ -32,37 +34,54 @@ const SET_PALETTE = {
   MERGED: "#34d399",
 };
 
-function drawEdgeQueue(ctx, widgets, { order, activeId, accepted, rejected, y = 520, title = "SORTED EDGE QUEUE" }) {
-  const { COLORS, drawRoundedRect } = widgets;
+function drawDivider(ctx) {
   ctx.save();
-  drawRoundedRect(ctx, 24, y, 612, 198, 18);
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(618, 28);
+  ctx.lineTo(618, 458);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawEdgeQueuePanel(ctx, widgets, { order, activeId, accepted, rejected, title, statusText, statusColor }) {
+  const { COLORS, drawRoundedRect, drawBadge } = widgets;
+  const x = 646;
+  const w = 542;
+
+  ctx.save();
+  drawRoundedRect(ctx, x, 30, w, 426, 20);
   ctx.fillStyle = "rgba(6, 10, 20, 0.85)";
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
   ctx.stroke();
 
-  ctx.font = '700 13px "Cascadia Code", monospace';
+  ctx.font = '700 14px "Cascadia Code", monospace';
   ctx.fillStyle = COLORS.cyan;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(title, 44, y + 26);
+  ctx.fillText(title, x + 24, 62);
 
   const edgeById = new Map(EDGES.map((e) => [e.id, e]));
-  const pillW = 74;
-  const pillH = 66;
-  const gap = 10;
-  const startX = 44;
-  const rowY = y + 52;
+  const pillW = 114;
+  const pillH = 74;
+  const gapX = 14;
+  const gapY = 14;
 
   order.forEach((id, i) => {
     const e = edgeById.get(id);
-    const px = startX + i * (pillW + gap);
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const px = x + 22 + col * (pillW + gapX);
+    const py = 92 + row * (pillH + gapY);
+
     const isActive = activeId === id;
     const isAcc = accepted.has(id);
     const isRej = rejected.has(id);
 
-    drawRoundedRect(ctx, px, rowY, pillW, pillH, 12);
+    drawRoundedRect(ctx, px, py, pillW, pillH, 13);
     ctx.fillStyle = isActive
       ? "rgba(251, 191, 36, 0.24)"
       : isAcc
@@ -78,35 +97,69 @@ function drawEdgeQueue(ctx, widgets, { order, activeId, accepted, rejected, y = 
         ? COLORS.emerald
         : isRej
           ? COLORS.rose
-          : "rgba(148, 163, 184, 0.25)";
+          : "rgba(148, 163, 184, 0.26)";
     ctx.stroke();
 
     ctx.textAlign = "center";
-    ctx.font = '700 14px "Cascadia Code", monospace';
+    ctx.font = '700 15px "Cascadia Code", monospace';
     ctx.fillStyle = isRej ? COLORS.rose : COLORS.muted;
-    ctx.fillText(`${e.u}-${e.v}`, px + pillW / 2, rowY + 22);
+    ctx.fillText(`${e.u} — ${e.v}`, px + pillW / 2, py + 24);
 
-    ctx.font = '800 22px "Cascadia Code", monospace';
+    ctx.font = '800 24px "Cascadia Code", monospace';
     ctx.fillStyle = isActive ? COLORS.amber : isAcc ? COLORS.emerald : isRej ? COLORS.rose : "#ffffff";
-    ctx.fillText(String(e.w), px + pillW / 2, rowY + 47);
+    ctx.fillText(`w=${e.w}`, px + pillW / 2, py + 52);
   });
 
-  // Status bar at bottom of queue card
+  // Live status badge inside right panel
+  if (statusText) {
+    drawBadge(ctx, statusText, x + w / 2, 314, {
+      color: statusColor || COLORS.cyan,
+      border: statusColor || COLORS.cyan,
+      bg: "rgba(15, 23, 42, 0.92)",
+      font: '700 15px "Cascadia Code", monospace',
+      height: 38,
+      padX: 18,
+    });
+  }
+
+  // Metrics row at bottom of panel
   const accCount = accepted.size;
   const totalCost = EDGES.filter((e) => accepted.has(e.id)).reduce((s, e) => s + e.w, 0);
-  ctx.font = '700 15px "Cascadia Code", monospace';
-  ctx.textAlign = "left";
-  ctx.fillStyle = COLORS.muted;
-  ctx.fillText(`EDGES PICKED: ${accCount} / 4 (V-1)`, 44, y + 162);
 
-  ctx.textAlign = "right";
+  drawRoundedRect(ctx, x + 22, 364, 240, 68, 14);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.font = '700 12px "Cascadia Code", monospace';
+  ctx.fillStyle = COLORS.muted;
+  ctx.fillText("EDGES PICKED", x + 22 + 120, 384);
+  ctx.font = '800 24px "Cascadia Code", monospace';
+  ctx.fillStyle = COLORS.cyan;
+  ctx.fillText(`${accCount} / 4 (V-1)`, x + 22 + 120, 412);
+
+  drawRoundedRect(ctx, x + 280, 364, 240, 68, 14);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(52, 211, 153, 0.35)";
+  ctx.stroke();
+
+  ctx.font = '700 12px "Cascadia Code", monospace';
+  ctx.fillStyle = COLORS.muted;
+  ctx.fillText("MST TOTAL COST", x + 280 + 120, 384);
+  ctx.font = '800 24px "Cascadia Code", monospace';
   ctx.fillStyle = COLORS.emerald;
-  ctx.fillText(`MST COST: ${totalCost}`, 616, y + 162);
+  ctx.fillText(String(totalCost), x + 280 + 120, 412);
+
   ctx.restore();
 }
 
-export function renderScene({ ctx, width, scene, progress, widgets }) {
-  const { COLORS, easeOutCubic, drawGraph, drawBadge, drawCodeCard, drawComplexityCards } = widgets;
+export function renderScene({ ctx, scene, progress, widgets }) {
+  const { COLORS, easeOutCubic, drawGraph, drawCodeCard, drawComplexityCards } = widgets;
+
+  drawDivider(ctx);
 
   if (scene.id === "hook") {
     const reveal = easeOutCubic(Math.min(1, progress * 1.4));
@@ -119,16 +172,14 @@ export function renderScene({ ctx, width, scene, progress, widgets }) {
     });
     ctx.restore();
 
-    drawBadge(ctx, "5 NODES  •  7 WEIGHTED EDGES", width / 2, 480, {
-      color: COLORS.cyan,
-      border: COLORS.cyan,
-    });
-    drawEdgeQueue(ctx, widgets, {
+    drawEdgeQueuePanel(ctx, widgets, {
       order: UNSORTED_ORDER,
       activeId: null,
       accepted: new Set(),
       rejected: new Set(),
-      title: "UNSORTED GRAPH EDGES",
+      title: "UNSORTED GRAPH EDGES (5 NODES, 7 EDGES)",
+      statusText: "GOAL: MINIMUM SPANNING TREE",
+      statusColor: COLORS.cyan,
     });
     return;
   }
@@ -147,23 +198,14 @@ export function renderScene({ ctx, width, scene, progress, widgets }) {
       },
     });
 
-    drawBadge(
-      ctx,
-      sorted ? "UNION-FIND: {A} {B} {C} {D} {E}" : "SORTING EDGES BY WEIGHT ↑",
-      width / 2,
-      480,
-      {
-        color: sorted ? COLORS.emerald : COLORS.amber,
-        border: sorted ? COLORS.emerald : COLORS.amber,
-      }
-    );
-
-    drawEdgeQueue(ctx, widgets, {
+    drawEdgeQueuePanel(ctx, widgets, {
       order: sorted ? SORTED_ORDER : UNSORTED_ORDER,
       activeId: sorted ? "AB" : null,
       accepted: new Set(),
       rejected: new Set(),
-      title: sorted ? "SORTED EDGE QUEUE (ASCENDING)" : "SORTING EDGES...",
+      title: sorted ? "SORTED EDGE QUEUE (ASCENDING WEIGHT)" : "SORTING EDGES BY WEIGHT...",
+      statusText: sorted ? "UNION-FIND: {A} {B} {C} {D} {E}" : "SORTING EDGES ↑",
+      statusColor: sorted ? COLORS.emerald : COLORS.amber,
     });
     return;
   }
@@ -193,39 +235,35 @@ export function renderScene({ ctx, width, scene, progress, widgets }) {
       }
     }
 
-    const nodeColors = {
-      A: accepted.has("AB") ? SET_PALETTE.MERGED : SET_PALETTE.A,
-      B: accepted.has("AB") ? SET_PALETTE.MERGED : SET_PALETTE.B,
-      C: accepted.has("BC") ? SET_PALETTE.MERGED : SET_PALETTE.C,
-      D: SET_PALETTE.D,
-      E: SET_PALETTE.E,
-    };
-
     drawGraph(ctx, {
       nodes: NODES,
       edges: EDGES,
       acceptedIds: accepted,
       activeEdgeId,
       activeProgress,
-      nodeColors,
+      nodeColors: {
+        A: accepted.has("AB") ? SET_PALETTE.MERGED : SET_PALETTE.A,
+        B: accepted.has("AB") ? SET_PALETTE.MERGED : SET_PALETTE.B,
+        C: accepted.has("BC") ? SET_PALETTE.MERGED : SET_PALETTE.C,
+        D: SET_PALETTE.D,
+        E: SET_PALETTE.E,
+      },
     });
 
     const msg = accepted.has("BC")
-      ? "UNION(B, C)  ->  {A, B, C}  {D}  {E}"
+      ? "UNION(B, C) -> {A, B, C} {D} {E}"
       : accepted.has("AB")
-        ? "UNION(A, B)  ->  {A, B}  {C}  {D}  {E}"
-        : "CHECK EDGE A-B (WEIGHT 1) -> SAFE!";
+        ? "UNION(A, B) -> {A, B} {C} {D} {E}"
+        : "CHECK A-B (w=1) -> SAFE TO ADD";
 
-    drawBadge(ctx, msg, width / 2, 480, {
-      color: COLORS.emerald,
-      border: COLORS.emerald,
-    });
-
-    drawEdgeQueue(ctx, widgets, {
+    drawEdgeQueuePanel(ctx, widgets, {
       order: SORTED_ORDER,
       activeId: activeEdgeId,
       accepted,
       rejected: new Set(),
+      title: "GREEDY SELECTION + UNION-FIND",
+      statusText: msg,
+      statusColor: COLORS.emerald,
     });
     return;
   }
@@ -260,23 +298,14 @@ export function renderScene({ ctx, width, scene, progress, widgets }) {
     });
 
     const isRejected = rejected.has("AC");
-    drawBadge(
-      ctx,
-      isRejected ? "CYCLE! find(A) == find(C) -> SKIP A-C" : "CHECK EDGE A-C (WEIGHT 3)...",
-      width / 2,
-      480,
-      {
-        color: isRejected ? COLORS.rose : COLORS.amber,
-        border: isRejected ? COLORS.rose : COLORS.amber,
-        bg: isRejected ? "rgba(251, 113, 133, 0.16)" : "rgba(251, 191, 36, 0.16)",
-      }
-    );
-
-    drawEdgeQueue(ctx, widgets, {
+    drawEdgeQueuePanel(ctx, widgets, {
       order: SORTED_ORDER,
       activeId: activeEdgeId,
       accepted,
       rejected,
+      title: "CYCLE DETECTION VIA FIND(U) == FIND(V)",
+      statusText: isRejected ? "CYCLE! find(A) == find(C) -> SKIP A-C" : "CHECKING A-C (w=3)...",
+      statusColor: isRejected ? COLORS.rose : COLORS.amber,
     });
     return;
   }
@@ -317,31 +346,21 @@ export function renderScene({ ctx, width, scene, progress, widgets }) {
       },
     });
 
-    drawBadge(
-      ctx,
-      done ? "MST COMPLETE: 4 EDGES • COST = 12" : `ADDING ${activeEdgeId === "BD" ? "B-D (4)" : "C-E (5)"}...`,
-      width / 2,
-      480,
-      {
-        color: done ? COLORS.emerald : COLORS.amber,
-        border: done ? COLORS.emerald : COLORS.amber,
-        bg: done ? "rgba(52, 211, 153, 0.18)" : "rgba(251, 191, 36, 0.16)",
-      }
-    );
-
-    drawEdgeQueue(ctx, widgets, {
+    drawEdgeQueuePanel(ctx, widgets, {
       order: SORTED_ORDER,
       activeId: activeEdgeId,
       accepted,
       rejected,
+      title: "COMPLETING THE SPANNING TREE",
+      statusText: done
+        ? "MST COMPLETE: 4 EDGES • COST = 12"
+        : `ADDING ${activeEdgeId === "BD" ? "B-D (w=4)" : "C-E (w=5)"}...`,
+      statusColor: done ? COLORS.emerald : COLORS.amber,
     });
     return;
   }
 
-  // Final takeaway scene: mini completed MST + pseudocode + Big-O
-  ctx.save();
-  ctx.translate(75, -18);
-  ctx.scale(0.76, 0.76);
+  // Final takeaway scene: completed MST on left + pseudocode & Big-O on right
   drawGraph(ctx, {
     nodes: NODES,
     edges: EDGES,
@@ -356,12 +375,13 @@ export function renderScene({ ctx, width, scene, progress, widgets }) {
       E: SET_PALETTE.MERGED,
     },
   });
-  ctx.restore();
 
   const activeLine = Math.min(4, Math.floor(progress * 5));
   drawCodeCard(ctx, {
     title: "KRUSKAL'S ALGORITHM (GREEDY + DSU)",
-    y: 332,
+    x: 646,
+    y: 34,
+    w: 542,
     activeLine,
     lines: [
       "1. sort(edges, key = weight)",
@@ -375,6 +395,8 @@ export function renderScene({ ctx, width, scene, progress, widgets }) {
   drawComplexityCards(ctx, {
     time: "O(E log E)",
     space: "O(V)",
-    y: 598,
+    x: 646,
+    y: 332,
+    w: 542,
   });
 }
