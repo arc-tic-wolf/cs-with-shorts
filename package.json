@@ -1,0 +1,14 @@
+{
+  "name": "cs-with-shorts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prompt-driven 720p MKV Shorts generator for CS interview concepts with animated simulations and neural voiceover",
+  "scripts": {
+    "build:short": "node scripts/build.mjs",
+    "setup:py": "python -m venv .venv && .\\.venv\\Scripts\\python -m pip install --upgrade pip edge-tts"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}
