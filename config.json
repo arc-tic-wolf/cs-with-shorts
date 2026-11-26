@@ -1,0 +1,27 @@
+{
+  "video": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "format": "mkv",
+    "codec": "libx264",
+    "crf": 20,
+    "preset": "medium",
+    "audioCodec": "aac",
+    "audioBitrate": "192k"
+  },
+  "voice": {
+    "engine": "edge-tts",
+    "name": "en-US-AndrewMultilingualNeural",
+    "rate": "+6%",
+    "pitch": "+0Hz",
+    "fallbackVoice": "en-US-BrianNeural"
+  },
+  "style": {
+    "theme": "midnight-terminal",
+    "showCaptions": true,
+    "captionWordsPerGroup": 4,
+    "sfxVolume": 0.18
+  },
+  "outputDir": "tutorials"
+}
