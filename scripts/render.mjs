@@ -116,11 +116,12 @@ async function main() {
   try {
     browser = await puppeteer.launch({
       executablePath,
-      headless: true,
+      headless: "shell",
       args: [
         "--no-sandbox",
         "--disable-setuid-sandbox",
         "--disable-dev-shm-usage",
+        "--disable-gpu",
         `--window-size=${width},${height}`,
       ],
     });
@@ -130,6 +131,7 @@ async function main() {
     page.on("pageerror", (err) => console.error("[stage pageerror]", err));
 
     await page.goto(`${baseUrl}/engine/stage.html`, { waitUntil: "networkidle0" });
+    const cdp = await page.createCDPSession();
 
     const relScene = path
       .relative(REPO_ROOT, path.join(conceptDir, "scene.js"))
@@ -153,7 +155,7 @@ async function main() {
       "-f",
       "image2pipe",
       "-vcodec",
-      "png",
+      "mjpeg",
       "-r",
       String(fps),
       "-i",
@@ -203,9 +205,13 @@ async function main() {
     for (let frame = 0; frame < totalFrames; frame++) {
       const timeSec = frame / fps;
       await page.evaluate((t) => window.__renderFrame(t), timeSec);
-      const pngBuffer = await page.screenshot({ type: "png" });
+      const { data } = await cdp.send("Page.captureScreenshot", {
+        format: "jpeg",
+        quality: 94,
+      });
+      const jpgBuffer = Buffer.from(data, "base64");
 
-      if (!ffmpeg.stdin.write(pngBuffer)) {
+      if (!ffmpeg.stdin.write(jpgBuffer)) {
         await once(ffmpeg.stdin, "drain");
       }
 
