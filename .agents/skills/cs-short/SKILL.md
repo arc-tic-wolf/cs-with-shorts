@@ -78,10 +78,10 @@ export function renderScene({
 
 ### 4. Build the 1080p MKV Short
 Run:
-```powershell
+```bash
 node scripts/build.mjs concepts/<slug>
 ```
-If `.venv` or `node_modules` is missing, install them first (`npm install` and `python -m venv .venv; .\.venv\Scripts\python -m pip install edge-tts`).
+If `.venv` or `node_modules` is missing, run `node scripts/setup.mjs` first to bootstrap them automatically.
 
 ### 5. Verify Before Finishing
 Run `ffprobe` on `tutorials/<slug>.mkv` to verify:
