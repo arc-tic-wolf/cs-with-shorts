@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Prompt-driven 720p MKV Shorts generator for CS interview concepts with animated simulations and neural voiceover",
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "build:short": "node scripts/build.mjs",
     "setup:py": "python -m venv .venv && .\\.venv\\Scripts\\python -m pip install --upgrade pip edge-tts"
   },
