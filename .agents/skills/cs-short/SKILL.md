@@ -1,7 +1,7 @@
 ---
 name: cs-short
 description: >-
-  Generate a concise 15-45 second 720p vertical (.mkv) CS interview explainer Short
+  Generate a concise 15-45 second 720p landscape 16:9 (.mkv) CS interview explainer Short
   with neural voiceover, word-synced captions (on by default) and a live animated simulation inside tutorials/.
 ---
 
@@ -10,7 +10,7 @@ description: >-
 Use this skill whenever the user wants a concise animated CS concept Short (e.g., `"kruskal algorithm"`, `"dijkstra"`, `"binary search tree"`, `"consistent hashing"`).
 
 ## Output Contract
-- **Format**: Matroska `.mkv`, `720x1280` (720p vertical 9:16 Shorts), 30 fps, H.264 + AAC audio.
+- **Format**: Matroska `.mkv`, `1280x720` (720p landscape 16:9), 30 fps, H.264 + AAC audio.
 - **Location**: `tutorials/<slug>.mkv` (gitignored).
 - **Concept Workspace**: `concepts/<slug>/script.json` and `concepts/<slug>/scene.js` (gitignored automatically for all newly generated concepts).
 - **Audio & Captions**: Neural TTS voiceover (`edge-tts`) + subtle procedural SFX (`scripts/sfx.py`) + word-synced karaoke captions **enabled by default**.
@@ -54,9 +54,9 @@ Design a tight, visual arc tailored to technical interview recall:
 Export `renderScene(ctxObj)`:
 ```js
 export function renderScene({
-  ctx,       // 2D Canvas context (logical 660 x 750)
-  width,     // 660
-  height,    // 750
+  ctx,       // 2D Canvas context (logical 1216 x 486, landscape 16:9)
+  width,     // 1216
+  height,    // 486
   scene,     // { id, index, start, end, duration, title, tag }
   localTime, // seconds elapsed in current scene
   progress,  // 0..1 progress in current scene
@@ -68,7 +68,7 @@ export function renderScene({
 **Visual Craft Rules:**
 - Every scene MUST draw a live simulation or animated diagram — never plain text bullet lists.
 - Use `widgets` (`drawGraph`, `drawArray`, `drawCodeCard`, `drawComplexityCards`, `drawBadge`, `drawRoundedRect`, `easeOutCubic`, `easeOutBack`, `lerp`, `COLORS`) for consistent dark-mode polish.
-- Keep all visuals inside `660 x 750` with generous padding (`>= 24px`).
+- Keep all visuals inside `1216 x 486` (prefer a clean two-column layout: diagram on left, state/queue/code on right) with generous padding (`>= 24px`).
 
 ### 4. Build the 720p MKV Short
 Run:
@@ -79,6 +79,6 @@ If `.venv` or `node_modules` is missing, install them first (`npm install` and `
 
 ### 5. Verify Before Finishing
 Run `ffprobe` on `tutorials/<slug>.mkv` to verify:
-- Resolution is `720x1280`
+- Resolution is `1280x720`
 - Format is `matroska`
 - Both video (`h264`) and audio (`aac`) streams exist with matching duration.
