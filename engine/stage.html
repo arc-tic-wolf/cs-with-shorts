@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, initial-scale=1.0" />
+    <title>CS with Shorts Stage</title>
+    <link rel="stylesheet" href="./stage.css" />
+  </head>
+  <body>
+    <main id="stage" class="stage">
+      <div class="bg-grid"></div>
+      <div class="bg-glow"></div>
+
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <header class="header">
+        <div class="header-top">
+          <span id="concept-tag" class="pill pill-accent">CS SHORT</span>
+          <span id="scene-counter" class="pill pill-muted">01 / 01</span>
+        </div>
+        <h1 id="concept-title" class="title">Concept Title</h1>
+        <p id="scene-label" class="scene-label">Loading...</p>
+      </header>
+
+      <section class="viewport-card">
+        <canvas id="sim-canvas" width="1320" height="1500"></canvas>
+        <div id="sim-overlay" class="sim-overlay"></div>
+      </section>
+
+      <section id="caption-box" class="caption-box">
+        <div id="caption-line" class="caption-line"></div>
+      </section>
+
+      <footer class="footer">
+        <span class="brand">cs-with-shorts</span>
+        <span id="footer-hint" class="footer-hint">INTERVIEW REFRESHER</span>
+      </footer>
+    </main>
+
+    <script type="module" src="./stage.js"></script>
+  </body>
+</html>
