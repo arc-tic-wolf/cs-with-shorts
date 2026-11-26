@@ -131,13 +131,18 @@ async function main() {
 
     const page = await browser.newPage();
     await page.setViewport({
-      width: baseWidth,
-      height: baseHeight,
-      deviceScaleFactor: scaleFactor,
+      width,
+      height,
+      deviceScaleFactor: 1,
     });
     page.on("pageerror", (err) => console.error("[stage pageerror]", err));
 
     await page.goto(`${baseUrl}/engine/stage.html`, { waitUntil: "networkidle0" });
+    if (scaleFactor !== 1) {
+      await page.evaluate((s) => {
+        document.documentElement.style.zoom = String(s);
+      }, scaleFactor);
+    }
     const cdp = await page.createCDPSession();
 
     const relScene = path
