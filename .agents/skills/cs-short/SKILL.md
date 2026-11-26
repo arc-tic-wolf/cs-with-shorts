@@ -1,19 +1,20 @@
 ---
 name: cs-short
 description: >-
-  Generate a concise 40-60 second 720p vertical (.mkv) CS interview explainer Short
-  with neural voiceover, word-synced captions and a live animated simulation inside tutorials/.
+  Generate a concise 15-45 second 720p vertical (.mkv) CS interview explainer Short
+  with neural voiceover, word-synced captions (on by default) and a live animated simulation inside tutorials/.
 ---
 
 # CS Short Video Generator Skill
 
-Use this skill whenever the user wants a concise animated CS concept Short (e.g., `"kruskal algorithm"`, `"dijkstra"`, `"consistent hashing"`, `"merge sort"`).
+Use this skill whenever the user wants a concise animated CS concept Short (e.g., `"kruskal algorithm"`, `"dijkstra"`, `"binary search tree"`, `"consistent hashing"`).
 
 ## Output Contract
 - **Format**: Matroska `.mkv`, `720x1280` (720p vertical 9:16 Shorts), 30 fps, H.264 + AAC audio.
 - **Location**: `tutorials/<slug>.mkv` (gitignored).
-- **Audio**: Neural TTS voiceover (`edge-tts`) + subtle procedural SFX (`scripts/sfx.py`).
-- **Duration**: Target **40–55 seconds** (concise, interview-ready refresher).
+- **Concept Workspace**: `concepts/<slug>/script.json` and `concepts/<slug>/scene.js` (gitignored automatically for all newly generated concepts).
+- **Audio & Captions**: Neural TTS voiceover (`edge-tts`) + subtle procedural SFX (`scripts/sfx.py`) + word-synced karaoke captions **enabled by default**.
+- **Duration**: Strictly **15 to 45 seconds** (enforced by `scripts/tts.py` via `config.json`; aim for ~30–40s, ~75–105 spoken words total across 4–6 punchy scenes).
 
 ## Workflow
 
