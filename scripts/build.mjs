@@ -118,7 +118,7 @@ function main() {
       "--config",
       configPath,
     ],
-    "Step 3/3: Rendering 720p Vertical MKV Short"
+    "Step 3/3: Rendering 720p Landscape (16:9) MKV Short"
   );
 
   console.log(`\nShort ready: ${outputPath}`);

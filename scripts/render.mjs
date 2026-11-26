@@ -101,8 +101,8 @@ async function main() {
   const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
   const timeline = JSON.parse(fs.readFileSync(timelinePath, "utf-8"));
 
-  const width = config.video?.width || 720;
-  const height = config.video?.height || 1280;
+  const width = config.video?.width || 1280;
+  const height = config.video?.height || 720;
   const fps = config.video?.fps || 30;
   const totalDuration = Number(timeline.totalDuration);
   const totalFrames = Math.ceil(totalDuration * fps);

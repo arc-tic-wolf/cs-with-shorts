@@ -1,7 +1,7 @@
 {
   "video": {
-    "width": 720,
-    "height": 1280,
+    "width": 1280,
+    "height": 720,
     "fps": 30,
     "format": "mkv",
     "minDurationSec": 15,
@@ -22,7 +22,7 @@
   "style": {
     "theme": "midnight-terminal",
     "showCaptions": true,
-    "captionWordsPerGroup": 4,
+    "captionWordsPerGroup": 7,
     "sfxVolume": 0.18
   },
   "outputDir": "tutorials"
