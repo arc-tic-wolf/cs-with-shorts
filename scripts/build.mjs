@@ -59,6 +59,25 @@ function main() {
   const scriptData = JSON.parse(fs.readFileSync(scriptPath, "utf-8"));
   const slug = scriptData.slug || path.basename(conceptDir);
 
+  // Enforce CS-only guardrail when enabled in config.json
+  const csOnly = config.guardrails?.csOnly !== false;
+  if (csOnly) {
+    const domain = String(scriptData.domain || "").trim().toLowerCase();
+    const category = String(scriptData.category || "").trim().toLowerCase();
+    const allowed = new Set(
+      (config.guardrails?.allowedCategories || []).map((c) => c.toLowerCase())
+    );
+    if (domain !== "cs" || (allowed.size > 0 && !allowed.has(category))) {
+      console.error(
+        `[guard] Rejected "${scriptData.title || slug}": topics unrelated to Computer Science are disallowed (guardrails.csOnly=true).`
+      );
+      console.error(
+        `[guard] Required in script.json: "domain": "cs" and "category" in [${[...allowed].join(", ")}].`
+      );
+      process.exit(2);
+    }
+  }
+
   const outFlagIdx = process.argv.indexOf("--out");
   const outputPath =
     outFlagIdx !== -1 && process.argv[outFlagIdx + 1]
@@ -118,7 +137,7 @@ function main() {
       "--config",
       configPath,
     ],
-    "Step 3/3: Rendering 720p Landscape (16:9) MKV Short"
+    "Step 3/3: Rendering 1080p Landscape (16:9) MKV Short"
   );
 
   console.log(`\nShort ready: ${outputPath}`);

@@ -1,6 +1,8 @@
 {
   "title": "Kruskal's Algorithm",
   "slug": "kruskal-algorithm",
+  "domain": "cs",
+  "category": "algorithms",
   "subtitle": "Graph Algorithms • MST",
   "scenes": [
     {
