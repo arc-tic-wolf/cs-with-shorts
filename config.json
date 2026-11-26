@@ -4,6 +4,8 @@
     "height": 1280,
     "fps": 30,
     "format": "mkv",
+    "minDurationSec": 15,
+    "maxDurationSec": 45,
     "codec": "libx264",
     "crf": 20,
     "preset": "medium",
@@ -13,7 +15,7 @@
   "voice": {
     "engine": "edge-tts",
     "name": "en-US-AndrewMultilingualNeural",
-    "rate": "+6%",
+    "rate": "+8%",
     "pitch": "+0Hz",
     "fallbackVoice": "en-US-BrianNeural"
   },

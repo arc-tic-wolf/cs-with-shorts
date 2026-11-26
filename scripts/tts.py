@@ -265,6 +265,15 @@ async def build_narration(script_path: Path, out_dir: Path, config: dict) -> Non
     concat_wavs(scene_wavs, narration_wav)
     final_duration = probe_duration(narration_wav)
 
+    video_cfg = config.get("video", {})
+    min_dur = float(video_cfg.get("minDurationSec", 15))
+    max_dur = float(video_cfg.get("maxDurationSec", 45))
+    if final_duration < min_dur or final_duration > max_dur:
+        raise ValueError(
+            f"Narration duration {final_duration:.2f}s is outside allowed bounds "
+            f"[{min_dur:.0f}s, {max_dur:.0f}s]. Adjust script.json narration length."
+        )
+
     timeline = {
         "title": script.get("title", "CS Short"),
         "slug": script.get("slug", script_path.parent.name),
