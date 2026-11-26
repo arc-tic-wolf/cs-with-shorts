@@ -12,13 +12,13 @@ const captionBox = document.getElementById("caption-box");
 const captionLine = document.getElementById("caption-line");
 const footerHint = document.getElementById("footer-hint");
 
-const LOGICAL_W = 660;
-const LOGICAL_H = 750;
+const LOGICAL_W = 1216;
+const LOGICAL_H = 486;
 const DPR = 2;
 
 let timeline = null;
 let sceneModule = null;
-let config = { showCaptions: true, captionWordsPerGroup: 4 };
+let config = { showCaptions: true, captionWordsPerGroup: 7 };
 let wordGroups = [];
 
 function groupWords(words, groupSize) {

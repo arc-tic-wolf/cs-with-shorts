@@ -1,7 +1,7 @@
 :root {
   --bg-top: #060a14;
   --bg-bottom: #0d1629;
-  --card-bg: rgba(13, 21, 38, 0.84);
+  --card-bg: rgba(13, 21, 38, 0.86);
   --card-border: rgba(148, 163, 184, 0.16);
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
@@ -22,8 +22,8 @@
 
 html,
 body {
-  width: 720px;
-  height: 1280px;
+  width: 1280px;
+  height: 720px;
   overflow: hidden;
   background: var(--bg-top);
   font-family: var(--font-sans);
@@ -33,12 +33,12 @@ body {
 
 .stage {
   position: relative;
-  width: 720px;
-  height: 1280px;
-  background: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  width: 1280px;
+  height: 720px;
+  background: linear-gradient(155deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
   display: flex;
   flex-direction: column;
-  padding: 26px 30px 24px;
+  padding: 18px 32px 14px;
   overflow: hidden;
 }
 
@@ -53,12 +53,12 @@ body {
 
 .bg-glow {
   position: absolute;
-  top: 240px;
+  top: 120px;
   left: 50%;
-  width: 560px;
-  height: 560px;
+  width: 780px;
+  height: 460px;
   transform: translateX(-50%);
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(167, 139, 250, 0.06) 45%, transparent 72%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(167, 139, 250, 0.05) 48%, transparent 74%);
   pointer-events: none;
 }
 
@@ -67,7 +67,7 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  height: 6px;
+  height: 5px;
   background: rgba(255, 255, 255, 0.08);
   z-index: 10;
 }
@@ -82,24 +82,27 @@ body {
 .header {
   position: relative;
   z-index: 2;
-  margin-top: 6px;
-  margin-bottom: 16px;
-}
-
-.header-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-top: 2px;
+  margin-bottom: 12px;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 2px;
 }
 
 .pill {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  padding: 5px 12px;
+  padding: 4px 12px;
   border-radius: 999px;
 }
 
@@ -116,16 +119,15 @@ body {
 }
 
 .title {
-  font-size: 42px;
+  font-size: 32px;
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.025em;
   color: #ffffff;
-  margin-bottom: 6px;
 }
 
 .scene-label {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--emerald);
   letter-spacing: 0.01em;
@@ -134,18 +136,18 @@ body {
 .viewport-card {
   position: relative;
   z-index: 2;
-  width: 660px;
-  height: 750px;
-  border-radius: 26px;
+  width: 1216px;
+  height: 486px;
+  border-radius: 22px;
   background: var(--card-bg);
   border: 1.5px solid var(--card-border);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 
 #sim-canvas {
-  width: 660px;
-  height: 750px;
+  width: 1216px;
+  height: 486px;
   display: block;
 }
 
@@ -162,28 +164,29 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px 10px 8px;
+  padding: 8px 16px 4px;
 }
 
 .caption-line {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
-  gap: 8px 11px;
+  gap: 8px 10px;
   text-align: center;
-  max-width: 650px;
+  max-width: 1180px;
 }
 
 .caption-word {
-  font-size: 34px;
+  font-size: 28px;
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.15;
   letter-spacing: -0.01em;
   color: rgba(241, 245, 249, 0.72);
-  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
-  padding: 2px 6px;
-  border-radius: 10px;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.75);
+  padding: 2px 7px;
+  border-radius: 8px;
+  white-space: nowrap;
 }
 
 .caption-word.spoken {
@@ -194,8 +197,8 @@ body {
   color: #060a14;
   background: var(--amber);
   text-shadow: none;
-  transform: scale(1.06);
-  box-shadow: 0 6px 20px rgba(251, 191, 36, 0.4);
+  transform: scale(1.05);
+  box-shadow: 0 5px 18px rgba(251, 191, 36, 0.4);
 }
 
 .footer {
@@ -204,20 +207,20 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 8px;
+  padding-top: 6px;
   border-top: 1px solid rgba(148, 163, 184, 0.14);
 }
 
 .brand {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-muted);
 }
 
 .footer-hint {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: rgba(148, 163, 184, 0.75);
   letter-spacing: 0.06em;

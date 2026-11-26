@@ -1,5 +1,5 @@
 /**
- * Reusable CS visualization primitives for 720p vertical Shorts (660x750 canvas).
+ * Reusable CS visualization primitives for 720p landscape 16:9 Shorts (1216x486 canvas).
  */
 
 export const COLORS = {
@@ -213,7 +213,7 @@ export function drawArray(ctx, opts) {
   } = opts;
 
   const totalW = items.length * cellW + Math.max(0, items.length - 1) * gap;
-  const startX = x === "center" ? (660 - totalW) / 2 : x;
+  const startX = x === "center" ? (1216 - totalW) / 2 : x;
 
   items.forEach((val, idx) => {
     const cx = startX + idx * (cellW + gap);
